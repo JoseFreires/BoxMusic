@@ -26,6 +26,8 @@ public class Artista {
             fetch = FetchType.EAGER)
     private List<Album> albuns;
 
+    public Artista(){}
+
     public Artista(String nome, String nacionalidade, int anoNascimento, Genero genero) {
         this.nome = nome;
         this.nacionalidade = nacionalidade;
@@ -82,5 +84,11 @@ public class Artista {
         return albuns;
     }
 
-
+    @Override
+    public String toString() {
+        return "Nome: " + nome + " | " +
+                "Nacionalidade: " + nacionalidade + " | " +
+                "Ano de Nascimento: " + anoNascimento + " | " +
+                "Genero: " + genero;
+    }
 }

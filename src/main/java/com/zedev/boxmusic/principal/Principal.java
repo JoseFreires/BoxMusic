@@ -2,10 +2,13 @@ package com.zedev.boxmusic.principal;
 
 import com.zedev.boxmusic.model.Artista;
 import com.zedev.boxmusic.model.Genero;
+import com.zedev.boxmusic.model.Musica;
 import com.zedev.boxmusic.repository.ArtistaRepository;
+import com.zedev.boxmusic.repository.MusicaRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
 import java.util.Scanner;
 
 @Component
@@ -14,8 +17,12 @@ public class Principal {
 
     ArtistaRepository artistaRepository;
 
-    public Principal(ArtistaRepository artistaRepository) {
+    MusicaRepository musicaRepository;
+
+    public Principal(ArtistaRepository artistaRepository, MusicaRepository musicaRepository) {
+
         this.artistaRepository = artistaRepository;
+        this.musicaRepository = musicaRepository;
     }
     
     public void exibeMenu() {
@@ -24,10 +31,10 @@ public class Principal {
                 1 - Cadastrar Artistas
                 2 - Listar Artistas
                 3 - Cadastrar Músicas
-                4 - Listar Músicas
-                5 - Cadastrar album
-                6 - Listar Albums
-                7 - Buscar música por Artista
+                4 - Listar Músicas do Artista
+                5 - Cadastrar Album
+                6 - Listar Albums do Artista
+                7 - Buscar Música por Artista
                 8 - Buscar dados sobre Artista
                 
                 0 - Sair                                 
@@ -46,9 +53,10 @@ public class Principal {
                     listarArtistas();
                     break;
                 case 3:
-                    System.out.println("Em progresso...");
+                    cadastrarMusica();
+                    break;
                 case 4:
-                    System.out.println("Em progresso...");
+                    listarMusicasPorArtista();
                     break;
                 case 5:
                     System.out.println("Em progresso...");
@@ -87,9 +95,55 @@ public class Principal {
         Artista artista = new Artista(nome, nacionalidade, anoNascimento, genero);
 
         artistaRepository.save(artista);
+        System.out.println("Artista " + nome + " criado com sucesso");
     }
 
     private void listarArtistas(){
+        var artistas = artistaRepository.findAll();
+        artistas.forEach(a ->
+                System.out.println(a.getNome() + " | " +  a.getNacionalidade()
+                        + " | " +  a.getGenero()));
+    }
 
+    private void cadastrarMusica(){
+        System.out.println("De qual artista deseja adicionar a música? ");
+        listarArtistas();
+        System.out.println("Resposta: ");
+
+        Optional<Artista> artistaEscolhido = artistaRepository.findByNomeContainingIgnoreCase(sc.nextLine());
+
+        if(artistaEscolhido.isPresent()){
+            System.out.println("--- Preencha as informações da música ---");
+            System.out.println("Nome: ");
+            var nome = sc.nextLine();
+            System.out.println("Duração(segundos): ");
+            var duracao = sc.nextInt();
+
+            Musica musica = new Musica(nome, duracao, artistaEscolhido.get());
+
+            musicaRepository.save(musica);
+            System.out.println("Música " + nome + " criado com sucesso");
+
+        } else {
+            System.out.println("Artista não encontrado...");
+        }
+
+    }
+
+    private void listarMusicasPorArtista(){
+        System.out.println("De qual artista deseja visualizar as músicas? ");
+        listarArtistas();
+        System.out.print("Resposta: ");
+
+        Optional<Artista> artistaEscolhido = artistaRepository.findByNomeContainingIgnoreCase(sc.nextLine());
+        if(artistaEscolhido.isPresent()){
+            var musicasArtista = musicaRepository.buscarPorArtista(artistaEscolhido.get());
+            System.out.println("Músicas do artista " + artistaEscolhido.get().getNome());
+            musicasArtista.forEach(m -> {
+                System.out.println(m.getTitulo() + " | " + m.getAlbum());
+            });
+        } else {
+            System.out.println("Artista não encontrado...");
+        }
     }
 }

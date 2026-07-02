@@ -25,6 +25,8 @@ public class Musica {
         this.artistaPrincipal = artistaPrincipal;
     }
 
+    public Musica(){}
+
     public Musica(String titulo, int duracaoSegundos, Artista artistaPrincipal) {
         this.titulo = titulo;
         this.duracaoSegundos = duracaoSegundos;
