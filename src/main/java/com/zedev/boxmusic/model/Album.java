@@ -20,14 +20,14 @@ public class Album {
     @JoinColumn(name = "artista_principal_id")
     private Artista artistaPrincipal;
 
-    @OneToMany(mappedBy = "album",
-            cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "album", fetch = FetchType.EAGER)
     private List<Musica> musicas;
 
     public void setArtistaPrincipal(Artista artistaPrincipal) {
         this.artistaPrincipal = artistaPrincipal;
     }
+
+    public Album(){}
 
     public Album(String titulo, int anoLancamento, Artista artistaPrincipal) {
         this.titulo = titulo;
@@ -49,6 +49,10 @@ public class Album {
 
     public Artista getArtistaPrincipal() {
         return artistaPrincipal;
+    }
+
+    public int getAnoLancamento() {
+        return anoLancamento;
     }
 
     public List<Musica> getMusicas() {
