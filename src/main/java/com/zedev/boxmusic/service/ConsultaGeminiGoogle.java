@@ -10,7 +10,7 @@ public class ConsultaGeminiGoogle {
         GenerateContentResponse response =
                 client.models.generateContent(
                         "gemini-3-flash-preview",
-                        "Faça uma breve descrição do seguinte artista, " +
+                        "Faça uma breve descrição do seguinte artista: " +
                                 "não pergunte mais nada, apenas faça: " + texto,
                         null);
 

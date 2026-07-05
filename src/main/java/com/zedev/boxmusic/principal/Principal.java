@@ -7,6 +7,7 @@ import com.zedev.boxmusic.model.Musica;
 import com.zedev.boxmusic.repository.AlbumRepository;
 import com.zedev.boxmusic.repository.ArtistaRepository;
 import com.zedev.boxmusic.repository.MusicaRepository;
+import com.zedev.boxmusic.service.ConsultaGeminiGoogle;
 import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -71,6 +72,9 @@ public class Principal {
                 case 6:
                     listarAlbumsPorArtista();
                     break;
+                case 7:
+                    gerarInformacoesArtista();
+                    break;
                 case 0:
                     System.out.println("Saindo...");
                     break;
@@ -79,6 +83,8 @@ public class Principal {
             }
         }
     }
+
+
 
     private void cadastrarArtista() {
         System.out.println("--- Preenchas as seguintes informações para cadastrar o artista ---");
@@ -219,7 +225,7 @@ public class Principal {
         Optional<Artista> artistaEscolhido = artistaRepository.findByNomeContainingIgnoreCase(sc.nextLine());
 
         if (artistaEscolhido.isPresent()) {
-            var albumsDoArtista = albumRepository.findByArtista(artistaEscolhido.get());
+            var albumsDoArtista = albumRepository.findByArtistaPrincipal(artistaEscolhido.get());
 
             if (albumsDoArtista.isEmpty()) {
                 System.out.println("Nenhum álbum encontrado para esse artista.");
@@ -230,5 +236,17 @@ public class Principal {
         } else {
             System.out.println("Artista não encontrado.");
         }
+    }
+
+    private void gerarInformacoesArtista() {
+        System.out.println("Digite sobre qual artista deseja saber informações: ");
+        Optional<Artista> artistaEscolhido = artistaRepository.findByNomeContainingIgnoreCase(sc.nextLine());
+        if(artistaEscolhido.isPresent()){
+            System.out.println(ConsultaGeminiGoogle.obterInfomacoesArtista(artistaEscolhido.get().getNome()));
+        } else{
+            System.out.println("Artista não encontrado.... Tente outro!");
+        }
+
+
     }
 }
